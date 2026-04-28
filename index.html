@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SMS Sender">
+<title>Homara SMS</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F5F3EE;
+    --surface: #FFFFFF;
+    --border: rgba(0,0,0,0.1);
+    --text-primary: #1A1A18;
+    --text-secondary: #6B6B65;
+    --text-hint: #A8A8A2;
+    --accent: #1A1A18;
+    --accent-fg: #FFFFFF;
+    --success: #2D7A4F;
+    --radius: 16px;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: env(safe-area-inset-top, 20px) 0 env(safe-area-inset-bottom, 20px);
+  }
+
+  .app {
+    width: 100%;
+    max-width: 420px;
+    padding: 24px 20px 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 0 4px;
+  }
+
+  .logo {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+  }
+
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--success);
+  }
+
+  .card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+  }
+
+  .card-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-hint);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .phone-display {
+    font-family: 'DM Mono', monospace;
+    font-size: 22px;
+    font-weight: 400;
+    color: var(--text-primary);
+    min-height: 32px;
+    letter-spacing: 0.02em;
+  }
+
+  .phone-display.empty {
+    color: var(--text-hint);
+    font-size: 15px;
+    font-family: 'DM Sans', sans-serif;
+    padding-top: 4px;
+  }
+
+  .phone-input {
+    font-family: 'DM Mono', monospace;
+    font-size: 20px;
+    color: var(--text-primary);
+    border: none;
+    outline: none;
+    width: 100%;
+    background: transparent;
+    letter-spacing: 0.02em;
+  }
+
+  .phone-input::placeholder {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    color: var(--text-hint);
+    letter-spacing: 0;
+  }
+
+  textarea {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--text-primary);
+    border: none;
+    outline: none;
+    width: 100%;
+    background: transparent;
+    resize: none;
+    height: 160px;
+  }
+
+  textarea::placeholder {
+    color: var(--text-hint);
+  }
+
+  .action-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    background: var(--bg);
+    border: 0.5px solid var(--border);
+    border-radius: 100px;
+    padding: 6px 12px;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .chip:active { background: #E8E6E0; }
+
+  .chip svg { flex-shrink: 0; }
+
+  .char-count {
+    font-size: 11px;
+    color: var(--text-hint);
+    font-family: 'DM Mono', monospace;
+    margin-left: auto;
+    align-self: center;
+  }
+
+  .send-btn {
+    width: 100%;
+    padding: 17px;
+    background: var(--accent);
+    color: var(--accent-fg);
+    border: none;
+    border-radius: var(--radius);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    -webkit-tap-highlight-color: transparent;
+    letter-spacing: 0.01em;
+  }
+
+  .send-btn:active { opacity: 0.8; transform: scale(0.98); }
+  .send-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+  .hint {
+    font-size: 12px;
+    color: var(--text-hint);
+    text-align: center;
+    line-height: 1.5;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--text-primary);
+    color: var(--accent-fg);
+    font-size: 13px;
+    padding: 10px 18px;
+    border-radius: 100px;
+    opacity: 0;
+    transition: opacity 0.2s, transform 0.2s;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .divider {
+    height: 0.5px;
+    background: var(--border);
+    margin: 10px 0 12px;
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="header">
+    <span class="logo">Homara SMS</span>
+    <div class="status-dot"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">
+      Phone number
+    </div>
+    <input class="phone-input" type="tel" id="phone" placeholder="Enter or paste number..." />
+    <div class="divider"></div>
+    <div class="action-row">
+      <button class="chip" onclick="pastePhone()">
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="none">
+          <rect x="4" y="4" width="10" height="12" rx="2" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M4 4V3a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v1" stroke="currentColor" stroke-width="1.5"/>
+        </svg>
+        Paste number
+      </button>
+      <button class="chip" onclick="clearPhone()">
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="none">
+          <path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        Clear
+      </button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">
+      Message
+    </div>
+    <textarea id="msg" placeholder="Paste your message from Notes..."></textarea>
+    <div class="divider"></div>
+    <div class="action-row">
+      <button class="chip" onclick="pasteMsg()">
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="none">
+          <rect x="4" y="4" width="10" height="12" rx="2" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M4 4V3a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v1" stroke="currentColor" stroke-width="1.5"/>
+        </svg>
+        Paste message
+      </button>
+      <button class="chip" onclick="clearMsg()">
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="none">
+          <path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        Clear
+      </button>
+      <span class="char-count" id="count">0</span>
+    </div>
+  </div>
+
+  <button class="send-btn" onclick="sendSMS()" id="sendBtn">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+      <path d="M22 2L11 13" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M22 2L15 22L11 13L2 9L22 2Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    Open in Messages
+  </button>
+
+  <p class="hint">Tap the send button inside iMessage to confirm</p>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const msgEl = document.getElementById('msg');
+  const phoneEl = document.getElementById('phone');
+  const countEl = document.getElementById('count');
+
+  msgEl.addEventListener('input', () => {
+    countEl.textContent = msgEl.value.length;
+  });
+
+  function showToast(text) {
+    const t = document.getElementById('toast');
+    t.textContent = text;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  async function pastePhone() {
+    try {
+      const text = await navigator.clipboard.readText();
+      phoneEl.value = text.trim();
+      showToast('Number pasted');
+    } catch(e) {
+      phoneEl.focus();
+      showToast('Long-press the field to paste manually');
+    }
+  }
+
+  async function pasteMsg() {
+    try {
+      const text = await navigator.clipboard.readText();
+      msgEl.value = text;
+      countEl.textContent = text.length;
+      showToast('Message pasted');
+    } catch(e) {
+      msgEl.focus();
+      showToast('Long-press the field to paste manually');
+    }
+  }
+
+  function clearPhone() {
+    phoneEl.value = '';
+    phoneEl.focus();
+  }
+
+  function clearMsg() {
+    msgEl.value = '';
+    countEl.textContent = '0';
+    msgEl.focus();
+  }
+
+  function sendSMS() {
+    const phone = phoneEl.value.trim().replace(/\s+/g, '');
+    const msg = msgEl.value.trim();
+    if (!phone) { showToast('Please enter a phone number'); return; }
+    if (!msg) { showToast('Please add a message'); return; }
+    const encoded = encodeURIComponent(msg);
+    window.location.href = `sms:${phone}&body=${encoded}`;
+  }
+</script>
+</body>
+</html>
